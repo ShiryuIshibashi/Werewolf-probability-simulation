@@ -1,0 +1,50 @@
+import random
+
+def simulate_once():
+    while True:  # 条件を満たすまで繰り返す
+        roles = ["占い師", "狂人", "霊能", "狩人", "市民", "市民", "市民", "人狼", "人狼"]
+        random.shuffle(roles)
+        #リストrolesをシャッフルしました。
+        
+        #各役職のインデックス
+        idx_uranai = roles.index("占い師")
+        idx_kyojin = roles.index("狂人")
+        #idx_uranaiは占い師のインデックス番号を表します。
+        #idx_kyojinは狂人のインデックス番号を表します。
+
+        # 占い師の白出し（自分以外かつ人狼以外）
+        candidates_uranai = [i for i, r in enumerate(roles) if i != idx_uranai and r != "人狼"]
+        white1 = random.choice(candidates_uranai)
+        #i,r in enumerate(roles)で（インデックス番号、要素）を取り出します。
+        #ifでインデックス番号が占い師に当たるものと要素が人狼にあたるものを省いてます。
+        #要するに占い師と人狼が省かれた要素がタプルのリストcandidates_uranaiが完成しました。
+
+        # 狂人の白出し（自分以外）
+        candidates_kyojin = [i for i, r in enumerate(roles) if i != idx_kyojin]
+        white2 = random.choice(candidates_kyojin)
+
+        confirmed = {idx_uranai, idx_kyojin, roles.index("霊能"), roles.index("狩人"), white1, white2}
+        gray = [i for i in range(9) if i not in confirmed]
+
+        # --- 任意のグレーの数のみ続ける ---
+        if len(gray) != gray_target:
+            continue
+
+        # --- 任意のグレーの数のときだけ判定 ---
+        choice = random.choice(gray)
+        return 2 if roles[choice] == "人狼" else 1
+
+
+# --- 繰り返し試行 ---
+if __name__ == "__main__":
+    gray_target =int(input("これは、人狼ゲームの9人スタンダード村における\n2-1（真狂占いco義務）かつ狩人露出盤面でのグレー処刑により\n人狼が吊るされる確率を多数の試行により求めるプログラムです。\nシミュレーションしたいグレー人数(3,4,5のいずれか)を入力してください:"))
+
+N = int(input("試行回数を入力してください（例:10000）:"))
+results = [simulate_once() for _ in range(N)]
+
+wolf_hits = results.count(2)
+villager_hits = results.count(1)
+
+print(f"試行回数: {N}")
+print(f"人狼を吊れた確率: {wolf_hits / N * 100:.2f}%")
+print(f"市民を吊ってしまう確率: {villager_hits / N * 100:.2f}%")
